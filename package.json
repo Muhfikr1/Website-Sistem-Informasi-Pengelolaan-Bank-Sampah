@@ -9,7 +9,14 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:seed": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env prisma/seed.ts",
-    "worker": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env worker/index.ts"
+    "worker": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env worker/index.ts",
+    "verifikasi:constraint": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/constraint-tests.ts",
+    "verifikasi:schema": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/check-schema.ts",
+    "verifikasi:log": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/log-redaction.ts",
+    "verifikasi:push": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/push-processor-test.ts",
+    "verifikasi:subscription": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/invalid-subscription.ts",
+    "verifikasi:api": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/verifikasi/api-tests.ts",
+    "demo:reset": "node --use-system-ca ./node_modules/tsx/dist/cli.mjs --env-file=.env scripts/reset-demo-state.ts"
   },
   "prisma": {
     "seed": "tsx --env-file=.env prisma/seed.ts"
