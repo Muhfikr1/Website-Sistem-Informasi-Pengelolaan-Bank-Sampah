@@ -132,14 +132,14 @@ export default async function Home() {
           className="relative overflow-hidden"
         >
           {/* Lapisan 3D Background (eco-earth.glb) */}
-          <div className="pointer-events-auto absolute inset-0 z-0 md:translate-x-[18%]">
+          <div className="pointer-events-auto absolute inset-0 z-0 md:translate-x-[6%]">
             <HeroEarthClientWrapper />
           </div>
 
           {/* Lapisan Gradient Lembut agar Kontras Teks Kiri Terjaga */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#F6F8F7] via-[#F6F8F7]/85 to-transparent"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#F6F8F7] via-[#F6F8F7]/75 to-transparent"
           />
 
           <div className="pointer-events-none relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
