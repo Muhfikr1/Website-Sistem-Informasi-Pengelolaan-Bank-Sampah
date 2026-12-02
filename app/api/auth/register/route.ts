@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { supabase, SUPABASE_PRIVATE_BUCKET, uploadPrivateDocument } from "@/lib/supabase";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
+import { detectMimeFromBytes, validateDocumentMeta } from "@/lib/upload-rules";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 
@@ -20,12 +22,16 @@ const registerBodySchema = z.object({
     .min(1, "Email wajib diisi."),
   password: z
     .string()
-    .min(6, "Kata sandi minimal terdiri dari 6 karakter."),
-  phone: z.string().trim().max(30).optional().nullable(),
-  address: z.string().trim().max(300).optional().nullable(),
+    .min(6, "Kata sandi minimal terdiri dari 6 karakter.")
+    .max(100, "Kata sandi maksimal 100 karakter."),
+  phone: z.string().trim().max(30, "Nomor telepon maksimal 30 karakter.").optional().nullable(),
+  address: z.string().trim().max(300, "Alamat maksimal 300 karakter.").optional().nullable(),
 });
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB (sesuai CHECK constraint size_bytes)
+function getStringField(formData: FormData, key: string): string | undefined {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : undefined;
+}
 
 export async function POST(request: NextRequest) {
   const clientIp = getClientIp(request);
@@ -47,37 +53,61 @@ export async function POST(request: NextRequest) {
   let uploadedStoragePath: string | null = null;
 
   try {
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json(
+        { error: "Format permintaan tidak valid. Gunakan multipart/form-data." },
+        { status: 400 }
+      );
+    }
+
+    const phoneValue = getStringField(formData, "phone")?.trim();
+    const addressValue = getStringField(formData, "address")?.trim();
+
     const rawData = {
-      name: formData.get("name")?.toString(),
-      email: formData.get("email")?.toString(),
-      password: formData.get("password")?.toString(),
-      phone: formData.get("phone")?.toString() || null,
-      address: formData.get("address")?.toString() || null,
+      name: getStringField(formData, "name") ?? "",
+      email: getStringField(formData, "email") ?? "",
+      password: getStringField(formData, "password") ?? "",
+      phone: phoneValue ? phoneValue : null,
+      address: addressValue ? addressValue : null,
     };
 
     // 2. Validasi Skema Zod (Validasi Lapis 2)
     const validationResult = registerBodySchema.safeParse(rawData);
     if (!validationResult.success) {
-      const firstError = validationResult.error.issues[0]?.message || "Data input tidak valid.";
+      const firstIssue = validationResult.error.issues[0];
+      const firstError = firstIssue?.message || "Data input tidak valid.";
       logger.warn({ ip: clientIp, errors: validationResult.error.issues }, "Validasi data register gagal");
-      return NextResponse.json({ error: firstError }, { status: 400 });
+      return NextResponse.json(
+        { error: firstError, field: firstIssue?.path.join(".") },
+        { status: 400 }
+      );
     }
 
     const { name, email, password, phone, address } = validationResult.data;
     const documentFile = formData.get("document");
 
-    // Validasi berkas dokumen
+    // Validasi berkas dokumen (keberadaan, ukuran <= 5 MB, tipe & isi asli)
     if (!(documentFile instanceof File) || documentFile.size === 0) {
       return NextResponse.json(
-        { error: "Berkas dokumen pendaftaran / KTP wajib diunggah." },
+        { error: "Berkas dokumen pendaftaran / KTP wajib diunggah.", field: "document" },
         { status: 400 }
       );
     }
 
-    if (documentFile.size > MAX_FILE_SIZE) {
+    const metaError = validateDocumentMeta(documentFile);
+    if (metaError) {
+      return NextResponse.json({ error: metaError, field: "document" }, { status: 400 });
+    }
+
+    const fileBytes = await documentFile.arrayBuffer();
+    const fileBuffer = Buffer.from(fileBytes);
+    const detectedMime = detectMimeFromBytes(fileBuffer);
+    if (!detectedMime) {
       return NextResponse.json(
-        { error: "Ukuran berkas dokumen melebihi batas maksimal 5 MB." },
+        { error: "Isi berkas harus berupa PDF, JPG, atau PNG yang valid.", field: "document" },
         { status: 400 }
       );
     }
@@ -87,12 +117,13 @@ export async function POST(request: NextRequest) {
     // 3. Cek keunikan email
     const existingUser = await prisma.user.findUnique({
       where: { email },
+      select: { id: true },
     });
 
     if (existingUser) {
       logger.warn({ ip: clientIp, email }, "Upaya pendaftaran dengan email yang sudah ada");
       return NextResponse.json(
-        { error: "Email sudah terdaftar. Silakan gunakan email lain." },
+        { error: "Email sudah terdaftar. Silakan gunakan email lain.", field: "email" },
         { status: 409 }
       );
     }
@@ -101,14 +132,10 @@ export async function POST(request: NextRequest) {
     const password_hash = await bcrypt.hash(password, 10);
 
     // 4. Upload berkas ke Supabase Private Bucket
-    const fileBytes = await documentFile.arrayBuffer();
-    const fileBuffer = Buffer.from(fileBytes);
-    const mimeType = documentFile.type || "application/octet-stream";
-
     const uploadResult = await uploadPrivateDocument(
       fileBuffer,
-      documentFile.name,
-      mimeType
+      documentFile.name || "dokumen-pendaftaran.pdf",
+      detectedMime
     );
     uploadedStoragePath = uploadResult.path;
 
@@ -119,8 +146,8 @@ export async function POST(request: NextRequest) {
           name,
           email,
           password_hash,
-          phone,
-          address,
+          phone: phone ?? null,
+          address: address ?? null,
           role: "nasabah",
           balance: 0.0,
         },
@@ -130,10 +157,10 @@ export async function POST(request: NextRequest) {
         data: {
           user_id: user.id,
           document_type: "BERKAS_PENDAFTARAN",
-          original_name: documentFile.name,
+          original_name: (documentFile.name || "dokumen-pendaftaran.pdf").slice(0, 200),
           storage_bucket: SUPABASE_PRIVATE_BUCKET,
           storage_object_key: uploadedStoragePath as string,
-          mime_type: mimeType,
+          mime_type: detectedMime,
           size_bytes: documentFile.size,
         },
       });
@@ -168,13 +195,27 @@ export async function POST(request: NextRequest) {
           .remove([uploadedStoragePath]);
         logger.info({ path: uploadedStoragePath }, "Berkas Supabase di-rollback setelah error transaksi");
       } catch (cleanupErr) {
+        console.error("[REGISTER_ROLLBACK_ERROR]", { path: uploadedStoragePath, cleanupErr });
         logger.error({ cleanupErr, path: uploadedStoragePath }, "Gagal membersihkan berkas Supabase saat rollback");
       }
     }
 
-    logger.error({ error, ip: clientIp }, "Error pada registrasi nasabah");
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json(
+        { error: "Email sudah terdaftar. Silakan gunakan email lain.", field: "email" },
+        { status: 409 }
+      );
+    }
+
+    console.error("[REGISTER_ERROR]", {
+      ip: clientIp,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    logger.error({ err: error, ip: clientIp }, "Error pada registrasi nasabah");
+
     return NextResponse.json(
-      { error: "Terjadi kesalahan internal pada server saat registrasi." },
+      { error: "Terjadi kesalahan internal pada server saat registrasi. Silakan coba beberapa saat lagi." },
       { status: 500 }
     );
   }
