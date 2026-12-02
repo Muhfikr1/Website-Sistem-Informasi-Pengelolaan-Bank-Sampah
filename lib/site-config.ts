@@ -1,12 +1,12 @@
 export const siteConfig = {
-    name: "Bank Sampah Digital",
-    tagline: "Sistem Informasi Pengelolaan Terpadu",
+    name: "ECOBANK",
+    tagline: "Bank Sampah Digital",
 
     // 1. PROFIL
     profile: {
         headline: "Ubah Sampah Menjadi Tabungan yang Bernilai",
         summary:
-            "Bank Sampah Digital adalah layanan pengelolaan sampah anorganik berbasis tabungan. Warga menyetorkan sampah terpilah, petugas menimbang dan mencatatnya, lalu nilainya masuk otomatis ke saldo nasabah dan dapat ditarik kapan saja.",
+            "ECOBANK adalah layanan pengelolaan sampah anorganik berbasis tabungan. Warga menyetorkan sampah terpilah, petugas menimbang dan mencatatnya, lalu nilainya masuk otomatis ke saldo nasabah dan dapat ditarik kapan saja.",
         highlights: [
             "Harga setoran dibekukan saat transaksi, jadi riwayat tidak berubah walau harga naik turun.",
             "Berkas pribadi seperti KTP disimpan privat dan hanya bisa dibuka pemilik serta admin.",
@@ -47,7 +47,7 @@ export const siteConfig = {
 
     // 6. LOKASI (GANTI DENGAN ALAMAT ASLI BANK SAMPAH ANDA)
     location: {
-        placeName: "Kantor Bank Sampah Digital",
+        placeName: "Kantor ECOBANK",
         address: "Sekaran, Gunungpati, Semarang, Jawa Tengah 50229",
         // Teks pencarian untuk peta Google (nama tempat + kota, atau "lat,lng")
         mapQuery: "Bank Sampah Induk, Indonesia",

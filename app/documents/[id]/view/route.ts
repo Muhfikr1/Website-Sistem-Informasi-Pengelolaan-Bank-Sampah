@@ -161,7 +161,7 @@ export async function GET(
     const { id } = parsedParams.data;
 
     // 3. Validasi sesi login pengguna
-    const session = await getSession();
+    const session = await getSession(request);
     if (!session) {
       logger.warn({ ip: clientIp, docId: id }, "Akses dokumen ditolak: sesi login tidak ditemukan");
       return createForbiddenHtmlResponse(
@@ -220,11 +220,11 @@ export async function GET(
       (typeof docRecord.private_file_path === "string" ? docRecord.private_file_path : null) ||
       "";
 
-    // 6. Akses Berkas: Buat Signed URL berbatas waktu dari Supabase Storage jika terhubung
+    // 6. Akses Berkas: Buat Signed URL berbatas waktu (60 detik) dari Supabase Storage jika terhubung
     if (storageKey) {
       const { signedUrl, error: signedUrlError } = await createPrivateDocumentSignedUrl(
         storageKey,
-        300 // berlaku 5 menit (300 detik)
+        60 // berlaku singkat 60 detik demi keamanan dokumen privat
       );
 
       if (signedUrl && !signedUrlError) {
@@ -298,20 +298,12 @@ export async function GET(
       { status: 404, headers: { "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
-    logger.error({ error, ip: clientIp }, "Error saat mengakses dokumen privat");
-
-    const err = error as { code?: string; message?: string; name?: string } | undefined;
-    const isDbError =
-      err?.code === "P1001" ||
-      err?.message?.includes("Can't reach database server") ||
-      err?.name === "PrismaClientInitializationError";
-
-    const errorMessage = isDbError
-      ? "Koneksi database PostgreSQL tidak dapat dihubungi. Pastikan DATABASE_URL pada file .env sudah diatur dengan benar."
-      : "Terjadi kesalahan internal pada server saat membuka dokumen.";
+    logger.error({ err: error, ip: clientIp }, "Error saat mengakses dokumen privat");
 
     return new NextResponse(
-      JSON.stringify({ error: errorMessage, details: err?.message }),
+      JSON.stringify({
+        error: "Terjadi kesalahan internal pada server saat membuka dokumen.",
+      }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

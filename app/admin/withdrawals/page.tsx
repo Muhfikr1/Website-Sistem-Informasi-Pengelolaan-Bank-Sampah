@@ -269,27 +269,27 @@ export default function AdminWithdrawalsPage() {
       {/* 4 Kartu Ringkasan (Top Summary Metrics) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Pending */}
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-2xs">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-amber-200 bg-amber-100 text-amber-800">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">Menunggu Persetujuan</p>
-              <h3 className="text-2xl font-extrabold text-amber-950">{summary.totalPending}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-900">Menunggu Persetujuan</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-amber-950">{summary.totalPending}</h3>
             </div>
           </div>
         </div>
 
         {/* Total Disetujui (Nominal) */}
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-2xs">
+        <div className="rounded-xl border border-amber-200/80 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-800">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">Total Dana Disetujui</p>
-              <h3 className="text-xl font-extrabold text-emerald-950">
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Dana Disetujui</p>
+              <h3 className="font-mono text-xl font-bold tabular-nums text-amber-900">
                 {formatRupiah(summary.totalApprovedAmount)}
               </h3>
             </div>
@@ -297,27 +297,27 @@ export default function AdminWithdrawalsPage() {
         </div>
 
         {/* Jumlah Disetujui */}
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-[#155E3D]">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Jumlah Disetujui</p>
-              <h3 className="text-2xl font-extrabold text-neutral-900">{summary.totalApproved}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Jumlah Disetujui</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-[#18181B]">{summary.totalApproved}</h3>
             </div>
           </div>
         </div>
 
         {/* Jumlah Ditolak */}
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700">
               <XCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Jumlah Ditolak</p>
-              <h3 className="text-2xl font-extrabold text-neutral-900">{summary.totalRejected}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Jumlah Ditolak</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-[#18181B]">{summary.totalRejected}</h3>
             </div>
           </div>
         </div>
@@ -334,11 +334,10 @@ export default function AdminWithdrawalsPage() {
               setStatusFilter("ALL");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              statusFilter === "ALL"
-                ? "bg-white text-neutral-900 shadow-2xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${statusFilter === "ALL"
+              ? "bg-white text-neutral-900 shadow-2xs"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Semua
           </button>
@@ -349,11 +348,10 @@ export default function AdminWithdrawalsPage() {
               setStatusFilter("PENDING");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              statusFilter === "PENDING"
-                ? "bg-white text-amber-900 shadow-2xs font-bold"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${statusFilter === "PENDING"
+              ? "bg-white text-amber-900 shadow-2xs font-bold"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Menunggu ({summary.totalPending})
           </button>
@@ -364,11 +362,10 @@ export default function AdminWithdrawalsPage() {
               setStatusFilter("APPROVED");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              statusFilter === "APPROVED"
-                ? "bg-white text-emerald-900 shadow-2xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${statusFilter === "APPROVED"
+              ? "bg-white text-emerald-900 shadow-2xs"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Disetujui
           </button>
@@ -379,11 +376,10 @@ export default function AdminWithdrawalsPage() {
               setStatusFilter("REJECTED");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              statusFilter === "REJECTED"
-                ? "bg-white text-red-900 shadow-2xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${statusFilter === "REJECTED"
+              ? "bg-white text-red-900 shadow-2xs"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Ditolak
           </button>
@@ -417,11 +413,11 @@ export default function AdminWithdrawalsPage() {
       {error && <ErrorAlert title="Gagal memuat penarikan" message={error} onRetry={refreshData} />}
 
       {/* Tabel Data Penarikan */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xs">
+      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-none">
         <div className="overflow-x-auto">
-          <table aria-busy={loading} className="w-full text-left text-sm text-neutral-600">
+          <table aria-busy={loading} className="w-full text-left text-sm text-stone-600">
             <caption className="sr-only">Daftar pengajuan penarikan saldo: kode, nasabah, nominal, status, dan aksi</caption>
-            <thead className="border-b border-neutral-100 bg-neutral-50/70 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            <thead className="border-b border-stone-200 bg-stone-100/70 text-xs font-semibold uppercase tracking-wider text-stone-600">
               <tr>
                 <th scope="col" className="px-5 py-3.5">Kode & Tanggal</th>
                 <th scope="col" className="px-5 py-3.5">Nasabah</th>
@@ -431,7 +427,7 @@ export default function AdminWithdrawalsPage() {
                 <th scope="col" className="px-5 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-stone-200/70">
               {loading ? (
                 // Skeleton loading state
                 Array.from({ length: 5 }).map((_, i) => (
@@ -497,9 +493,9 @@ export default function AdminWithdrawalsPage() {
                       <td className="px-5 py-4">
                         <div className="font-semibold text-neutral-900">{w.nasabah.name}</div>
                         <div className="text-xs text-neutral-500">{w.nasabah.email}</div>
-                        <div className="mt-1 flex items-center gap-1 text-[11px] text-neutral-400">
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-stone-500">
                           <span>Saldo akun:</span>
-                          <span className="font-semibold text-neutral-700">
+                          <span className="font-mono font-semibold tabular-nums text-[#18181B]">
                             {formatRupiah(w.nasabah.balance)}
                           </span>
                         </div>
@@ -507,7 +503,7 @@ export default function AdminWithdrawalsPage() {
 
                       {/* 3. Nominal Penarikan */}
                       <td className="px-5 py-4">
-                        <span className="text-base font-extrabold text-neutral-900">
+                        <span className="font-mono text-base font-bold tabular-nums text-[#18181B]">
                           {formatRupiah(w.amount)}
                         </span>
                         {w.nasabah.balance < w.amount && w.status === "PENDING" && (
@@ -521,20 +517,20 @@ export default function AdminWithdrawalsPage() {
                       {/* 4. Status Badge */}
                       <td className="px-5 py-4">
                         {w.status === "PENDING" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">
-                            <Clock className="h-3.5 w-3.5 text-amber-600" />
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900">
+                            <Clock className="h-3.5 w-3.5 text-[#D97706]" />
                             Menunggu
                           </span>
                         )}
                         {w.status === "APPROVED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#A3E635] bg-[#BEF264] px-2.5 py-1 text-xs font-bold text-[#1A2E05]">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#1A2E05]" />
                             Disetujui
                           </span>
                         )}
                         {w.status === "REJECTED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-800">
-                            <XCircle className="h-3.5 w-3.5 text-red-600" />
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-900">
+                            <XCircle className="h-3.5 w-3.5 text-[#E11D48]" />
                             Ditolak
                           </span>
                         )}

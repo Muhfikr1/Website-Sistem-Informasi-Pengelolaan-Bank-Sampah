@@ -54,9 +54,15 @@ export async function GET(request: NextRequest) {
   try {
     // 1. Otorisasi Sesi Khusus Admin
     const session = await getSession(request);
-    if (!session || session.role !== "admin") {
+    if (!session) {
+      return NextResponse.json(
+        { error: "Anda harus login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "admin") {
       logger.warn(
-        { context: "ADMIN_USERS", sessionUserId: session?.id, role: session?.role },
+        { context: "ADMIN_USERS", sessionUserId: session.id, role: session.role },
         "Akses ditolak pada GET /api/admin/users: bukan role admin"
       );
       return NextResponse.json(
@@ -236,9 +242,15 @@ export async function POST(request: NextRequest) {
   try {
     // 1. Otorisasi Sesi Khusus Admin
     const session = await getSession(request);
-    if (!session || session.role !== "admin") {
+    if (!session) {
+      return NextResponse.json(
+        { error: "Anda harus login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "admin") {
       logger.warn(
-        { context: "ADMIN_USERS", sessionUserId: session?.id, role: session?.role },
+        { context: "ADMIN_USERS", sessionUserId: session.id, role: session.role },
         "Akses ditolak pada POST /api/admin/users: bukan role admin"
       );
       return NextResponse.json(

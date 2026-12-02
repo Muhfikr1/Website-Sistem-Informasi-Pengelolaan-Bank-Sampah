@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Recycle,
   User,
   Mail,
   Lock,
@@ -86,17 +86,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-neutral-100 flex items-center justify-center p-4 py-12">
-      <div className="max-w-xl w-full bg-white rounded-2xl shadow-xl border border-emerald-100 p-8 sm:p-10 relative">
+    <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-4 py-12">
+      <div className="max-w-xl w-full bg-white rounded-2xl border border-slate-200/90 p-8 sm:p-10 relative">
+        <div className="mb-5">
+          <Link href="/" className="inline-flex items-center rounded-lg border border-slate-200/90 bg-[#F6F8F7] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#18181B]">
+            &larr; Kembali ke Beranda
+          </Link>
+        </div>
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-4 shadow-lg shadow-emerald-600/30">
-            <Recycle className="w-8 h-8" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+          <Image src="/logo-ecobank.png" alt="Logo EcoBank" width={112} height={112} className="w-28 h-auto object-contain mb-4" priority />
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
             Registrasi Nasabah Baru
           </h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Bergabunglah dengan program Bank Sampah dan kelola tabungan lingkungan Anda
           </p>
         </div>
@@ -256,7 +259,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm transition-all shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full mt-2 py-3 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09362D] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -270,12 +273,12 @@ export default function RegisterPage() {
         </form>
 
         {/* Footer */}
-        <div className="mt-6 pt-5 border-t border-neutral-100 text-center">
-          <p className="text-sm text-neutral-600">
+        <div className="mt-6 pt-5 border-t border-slate-200/90 text-center">
+          <p className="text-sm text-slate-600">
             Sudah memiliki akun nasabah atau petugas?{" "}
             <Link
               href="/login"
-              className="font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-2"
+              className="font-semibold text-[#0D4A3E] hover:text-[#09362D] underline underline-offset-2"
             >
               Masuk di sini
             </Link>

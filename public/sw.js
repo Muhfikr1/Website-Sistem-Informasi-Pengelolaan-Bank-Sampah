@@ -1,4 +1,4 @@
-/* Service Worker Bank Sampah Digital: menerima Web Push dan menampilkan notifikasi.
+/* Service Worker ECOBANK: menerima Web Push dan menampilkan notifikasi.
  *
  * Format payload yang dikirim worker (Orang 3), JSON:
  *   { "title": "Setoran Berhasil", "body": "Saldo bertambah Rp 10.000",
@@ -26,7 +26,7 @@ self.addEventListener("push", (event) => {
         }
     }
 
-    const title = data.title || "Bank Sampah Digital";
+    const title = data.title || "ECOBANK";
     const options = {
         body: data.body || "Anda memiliki pembaruan baru.",
         icon: data.icon || DEFAULT_ICON,

@@ -140,7 +140,7 @@ export default function WasteCategoryManager({ items }: { items: WasteCategoryRo
                         setNotice(null);
                         setForm({ mode: "create" });
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#155E3D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F462D]"
                 >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Tambah Jenis
@@ -172,10 +172,10 @@ export default function WasteCategoryManager({ items }: { items: WasteCategoryRo
             ) : visible.length === 0 ? (
                 <EmptyState icon={Search} title="Tidak ada hasil" description={`Tidak ada jenis sampah yang cocok dengan "${query}".`} />
             ) : (
-                <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+                <div className="overflow-x-auto rounded-xl border border-slate-200/90 bg-white shadow-none">
                     <table className="w-full min-w-[720px] text-left text-sm">
                         <caption className="sr-only">Daftar jenis sampah dan harga per kilogram</caption>
-                        <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                        <thead className="border-b border-slate-200/90 bg-slate-100/70 text-xs font-semibold uppercase tracking-wider text-slate-600">
                             <tr>
                                 <th scope="col" className="px-4 py-3">Foto</th>
                                 <th scope="col" className="px-4 py-3">Kode</th>
@@ -186,13 +186,13 @@ export default function WasteCategoryManager({ items }: { items: WasteCategoryRo
                                 <th scope="col" className="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-neutral-100">
+                        <tbody className="divide-y divide-slate-200/90">
                             {visible.map((item) => {
                                 const busy = busyId === item.id;
                                 return (
-                                    <tr key={item.id} className={item.isActive ? "" : "bg-neutral-50 text-neutral-500"}>
+                                    <tr key={item.id} className={item.isActive ? "" : "bg-stone-50 text-slate-500"}>
                                         <td className="px-4 py-3">
-                                            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg bg-emerald-50 text-emerald-300">
+                                            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8F7F4] text-stone-400">
                                                 {item.imageUrl ? (
                                                     // eslint-disable-next-line @next/next/no-img-element
                                                     <img src={item.imageUrl} alt={`Foto ${item.name}`} loading="lazy" className="h-full w-full object-cover" />
@@ -201,18 +201,18 @@ export default function WasteCategoryManager({ items }: { items: WasteCategoryRo
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 font-mono text-xs">{item.code}</td>
-                                        <td className="px-4 py-3 font-medium text-neutral-900">{item.name}</td>
-                                        <td className="px-4 py-3 font-semibold">{formatRupiah(item.price)}</td>
+                                        <td className="px-4 py-3 font-mono text-xs text-slate-600">{item.code}</td>
+                                        <td className="px-4 py-3 font-semibold text-[#18181B]">{item.name}</td>
+                                        <td className="px-4 py-3 font-mono font-bold tabular-nums text-amber-900">{formatRupiah(item.price)}</td>
                                         <td className="px-4 py-3">
                                             <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${item.isActive ? "bg-emerald-100 text-emerald-800" : "bg-neutral-200 text-neutral-600"
+                                                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${item.isActive ? "border-emerald-300 bg-emerald-100 text-emerald-900" : "border-stone-300 bg-stone-200 text-stone-700"
                                                     }`}
                                             >
                                                 {item.isActive ? "Aktif" : "Nonaktif"}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3">{item.usedCount} item</td>
+                                        <td className="px-4 py-3 font-mono text-xs tabular-nums text-slate-600">{item.usedCount} item</td>
                                         <td className="px-4 py-3">
                                             <div className="flex justify-end gap-1">
                                                 {busy ? (

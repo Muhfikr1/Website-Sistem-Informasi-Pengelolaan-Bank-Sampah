@@ -18,17 +18,20 @@ export default async function PetugasDepositsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-neutral-900">Layanan Penimbangan & Setoran Sampah</h1>
-          <p className="mt-1 text-sm text-neutral-500">20 setoran terakhir yang Anda catat.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#18181B]">
+            Layanan Penimbangan &amp; Setoran Sampah
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">20 setoran terakhir yang Anda catat.</p>
         </div>
         <Link
           href="/petugas/deposits/create"
-          className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#155E3D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F462D]"
         >
-          + Catat Setoran
+          <PackagePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          <span>Catat Setoran</span>
         </Link>
       </div>
 
@@ -39,19 +42,39 @@ export default async function PetugasDepositsPage() {
           icon={PackagePlus}
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-white">
-          {deposits.map((d) => (
-            <li key={d.id} className="flex items-center justify-between p-4 text-sm">
-              <div>
-                <p className="font-medium">{d.nasabah.name}</p>
-                <p className="text-gray-500">
-                  {d.transaction_code} · {d.total_weight_kg.toString()} kg
-                </p>
-              </div>
-              <p className="font-semibold">{formatRupiah(Number(d.total_amount))}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-none">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-600">
+              <caption className="sr-only">Daftar 20 setoran terakhir yang dicatat petugas</caption>
+              <thead className="border-b border-slate-200/90 bg-slate-100/70 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th scope="col" className="px-5 py-3.5">Kode Transaksi</th>
+                  <th scope="col" className="px-5 py-3.5">Nasabah</th>
+                  <th scope="col" className="px-5 py-3.5 text-right">Total Berat</th>
+                  <th scope="col" className="px-5 py-3.5 text-right">Total Nilai</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/90">
+                {deposits.map((d) => (
+                  <tr key={d.id} className="transition-colors hover:bg-stone-50/70">
+                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-stone-700">
+                      {d.transaction_code}
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold text-[#18181B]">
+                      {d.nasabah.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono text-sm font-semibold tabular-nums text-stone-700">
+                      {d.total_weight_kg.toString()} kg
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono text-sm font-bold tabular-nums text-amber-900">
+                      {formatRupiah(Number(d.total_amount))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   );

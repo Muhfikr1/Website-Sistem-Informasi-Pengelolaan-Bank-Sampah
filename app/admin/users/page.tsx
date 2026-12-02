@@ -265,7 +265,7 @@ export default function AdminUsersPage() {
             setFormSuccess(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#155E3D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F462D]"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
           <span>Tambah Petugas Baru</span>
@@ -274,52 +274,52 @@ export default function AdminUsersPage() {
 
       {/* Kartu Ringkasan (Summary Metrics) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-[#155E3D]">
               <Users className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Total Nasabah</p>
-              <h3 className="text-2xl font-extrabold text-neutral-900">{summary.totalNasabah}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Nasabah</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-[#18181B]">{summary.totalNasabah}</h3>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-[#155E3D]">
               <UserCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Petugas Aktif</p>
-              <h3 className="text-2xl font-extrabold text-neutral-900">{summary.totalPetugas}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Petugas Aktif</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-[#18181B]">{summary.totalPetugas}</h3>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-amber-200 bg-amber-100 text-amber-800">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Saldo Mengendap</p>
-              <h3 className="text-xl font-extrabold text-neutral-900">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-900">Saldo Mengendap</p>
+              <h3 className="font-mono text-xl font-bold tabular-nums text-amber-950">
                 {formatRupiah(summary.totalNasabahBalance)}
               </h3>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-[#FAF9F5] text-stone-700">
               <FileText className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Berkas Terunggah</p>
-              <h3 className="text-2xl font-extrabold text-neutral-900">{summary.totalDocuments}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Berkas Terunggah</p>
+              <h3 className="font-mono text-2xl font-bold tabular-nums text-[#18181B]">{summary.totalDocuments}</h3>
             </div>
           </div>
         </div>
@@ -328,7 +328,7 @@ export default function AdminUsersPage() {
       {/* Kontrol Filter & Search */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Tab Role */}
-        <div role="group" aria-label="Filter peran pengguna" className="flex rounded-xl bg-neutral-100 p-1 text-xs font-semibold">
+        <div role="group" aria-label="Filter peran pengguna" className="flex rounded-xl border border-stone-200 bg-stone-100/80 p-1 text-xs font-semibold">
           <button
             type="button"
             aria-pressed={roleFilter === "all"}
@@ -336,11 +336,10 @@ export default function AdminUsersPage() {
               setRoleFilter("all");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              roleFilter === "all"
-                ? "bg-white text-neutral-900 shadow-sm"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${roleFilter === "all"
+              ? "bg-white text-neutral-900 shadow-sm"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Semua Pengguna
           </button>
@@ -351,11 +350,10 @@ export default function AdminUsersPage() {
               setRoleFilter("nasabah");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              roleFilter === "nasabah"
-                ? "bg-white text-neutral-900 shadow-sm"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${roleFilter === "nasabah"
+              ? "bg-white text-neutral-900 shadow-sm"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Nasabah
           </button>
@@ -366,11 +364,10 @@ export default function AdminUsersPage() {
               setRoleFilter("petugas");
               setCurrentPage(1);
             }}
-            className={`rounded-lg px-3.5 py-1.5 transition-all ${
-              roleFilter === "petugas"
-                ? "bg-white text-neutral-900 shadow-sm"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
+            className={`rounded-lg px-3.5 py-1.5 transition-all ${roleFilter === "petugas"
+              ? "bg-white text-neutral-900 shadow-sm"
+              : "text-neutral-600 hover:text-neutral-900"
+              }`}
           >
             Petugas
           </button>
@@ -404,11 +401,11 @@ export default function AdminUsersPage() {
       {error && <ErrorAlert title="Gagal memuat pengguna" message={error} onRetry={refreshData} />}
 
       {/* Tabel Data Pengguna */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-none">
         <div className="overflow-x-auto">
-          <table aria-busy={loading} className="w-full text-left text-sm text-neutral-600">
+          <table aria-busy={loading} className="w-full text-left text-sm text-stone-600">
             <caption className="sr-only">Daftar pengguna: nama, peran, kontak, dokumen, dan tanggal bergabung</caption>
-            <thead className="border-b border-neutral-100 bg-neutral-50/70 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            <thead className="border-b border-stone-200 bg-stone-100/70 text-xs font-semibold uppercase tracking-wider text-stone-600">
               <tr>
                 <th scope="col" className="px-5 py-3.5">Nama & Kontak</th>
                 <th scope="col" className="px-5 py-3.5">Peran (Role)</th>
@@ -417,7 +414,7 @@ export default function AdminUsersPage() {
                 <th scope="col" className="px-5 py-3.5">Berkas Pribadi (KTP/CV)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-stone-200/70">
               {loading ? (
                 // Skeleton loading state
                 Array.from({ length: 5 }).map((_, i) => (
@@ -506,28 +503,28 @@ export default function AdminUsersPage() {
                       <td className="px-5 py-4">
                         {u.role === "nasabah" ? (
                           <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 font-bold text-neutral-900">
-                              <Scale className="h-3.5 w-3.5 text-emerald-600" />
+                            <div className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-[#18181B]">
+                              <Scale className="h-3.5 w-3.5 text-[#155E3D]" />
                               <span>{u.totalWeightKg} kg</span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-neutral-500">
-                              <Package className="h-3 w-3 text-neutral-400" />
-                              <span>{u.depositsCount} kali setoran</span>
+                            <div className="flex items-center gap-1.5 text-xs text-stone-500">
+                              <Package className="h-3 w-3 text-stone-400" />
+                              <span className="font-mono tabular-nums">{u.depositsCount} kali setoran</span>
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-neutral-400">—</span>
+                          <span className="text-xs text-stone-400">—</span>
                         )}
                       </td>
 
                       {/* 4. Saldo Aktif */}
                       <td className="px-5 py-4">
                         {u.role === "nasabah" ? (
-                          <span className="font-extrabold text-neutral-900">
+                          <span className="font-mono font-bold tabular-nums text-[#18181B]">
                             {formatRupiah(u.balance)}
                           </span>
                         ) : (
-                          <span className="text-xs text-neutral-400">—</span>
+                          <span className="text-xs text-stone-400">—</span>
                         )}
                       </td>
 

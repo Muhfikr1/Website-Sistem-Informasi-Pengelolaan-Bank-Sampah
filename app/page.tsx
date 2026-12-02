@@ -1,17 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarClock,
-  Clock,
-  Mail,
-  MapPin,
-  Phone,
-  Recycle,
-  ShieldCheck,
-  UserPlus,
-} from "lucide-react";
 import PublicNavbar from "@/components/layout/PublicNavbar";
 import Footer from "@/components/layout/Footer";
+import WasteCalculator from "@/components/landing/WasteCalculator";
+import HeroEarthClientWrapper from "@/components/landing/HeroEarthClientWrapper";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorAlert from "@/components/ui/ErrorAlert";
 import { prisma } from "@/lib/prisma";
@@ -31,6 +22,45 @@ interface CatalogItem {
   imageUrl: string | null;
 }
 
+const HIGHLIGHT_COLORS = [
+  "text-[#0D4A3E]",
+  "text-[#0D4A3E]",
+  "text-[#0D4A3E]",
+] as const;
+
+const STEP_COLORS = [
+  {
+    card: "border-rose-700 bg-rose-600",
+    badge: "bg-white text-rose-700",
+    title: "text-white",
+    desc: "text-rose-50",
+  },
+  {
+    card: "border-amber-500 bg-amber-400",
+    badge: "bg-amber-950 text-amber-300",
+    title: "text-amber-950",
+    desc: "text-amber-950/90",
+  },
+  {
+    card: "border-emerald-700 bg-emerald-600",
+    badge: "bg-white text-emerald-700",
+    title: "text-white",
+    desc: "text-emerald-50",
+  },
+  {
+    card: "border-sky-700 bg-sky-600",
+    badge: "bg-white text-sky-700",
+    title: "text-white",
+    desc: "text-sky-50",
+  },
+  {
+    card: "border-violet-700 bg-violet-600",
+    badge: "bg-white text-violet-700",
+    title: "text-white",
+    desc: "text-violet-50",
+  },
+] as const;
+
 async function getCatalog(): Promise<{ items: CatalogItem[]; failed: boolean }> {
   try {
     const rows = await prisma.wasteCategory.findMany({
@@ -49,19 +79,39 @@ async function getCatalog(): Promise<{ items: CatalogItem[]; failed: boolean }> 
       })),
     };
   } catch (error) {
-    logger.error({ error, context: "API", operation: "landing.getCatalog" }, "Gagal memuat katalog sampah");
+    logger.error(
+      { error, context: "API", operation: "landing.getCatalog" },
+      "Gagal memuat katalog sampah"
+    );
     return { items: [], failed: true };
   }
 }
 
-function SectionHeading({ id, eyebrow, title, desc }: { id: string; eyebrow: string; title: string; desc?: string }) {
+function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  desc,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  desc?: string;
+}) {
   return (
     <div className="mb-8 max-w-2xl">
-      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">{eyebrow}</p>
-      <h2 id={id} className="mt-2 text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#0D4A3E]">
+        {eyebrow}
+      </p>
+      <h2
+        id={id}
+        className="mt-2 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl"
+      >
         {title}
       </h2>
-      {desc && <p className="mt-2 text-sm leading-relaxed text-neutral-600 sm:text-base">{desc}</p>}
+      {desc && (
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">{desc}</p>
+      )}
     </div>
   );
 }
@@ -72,66 +122,91 @@ export default async function Home() {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(location.mapQuery)}&output=embed`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-emerald-50/70 via-white to-neutral-50 text-neutral-900">
+    <div className="flex min-h-screen flex-col bg-[#F6F8F7] text-[#18181B]">
       <PublicNavbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {/* 1. PROFIL + 7. TOMBOL DAFTAR (hero) */}
-        <section aria-labelledby="profil" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-100/70 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                Profil Bank Sampah
-              </span>
-              <h1 id="profil" className="mt-5 text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl">
-                {profile.headline}
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-                {profile.summary}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700"
+        {/* 1. PROFIL + 7. TOMBOL DAFTAR (Hero Asimetris 2 Kolom dengan 3D Background) */}
+        <section
+          aria-labelledby="profil"
+          className="relative overflow-hidden"
+        >
+          {/* Lapisan 3D Background (eco-earth.glb) */}
+          <div className="pointer-events-auto absolute inset-0 z-0 md:translate-x-[18%]">
+            <HeroEarthClientWrapper />
+          </div>
+
+          {/* Lapisan Gradient Lembut agar Kontras Teks Kiri Terjaga */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#F6F8F7] via-[#F6F8F7]/85 to-transparent"
+          />
+
+          <div className="pointer-events-none relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
+            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Kolom Kiri: Editorial Copy & CTA */}
+              <div className="pointer-events-auto lg:col-span-7">
+                <h1
+                  id="profil"
+                  className="text-4xl font-bold leading-[1.08] tracking-tight text-[#18181B] sm:text-5xl lg:text-[3.25rem]"
                 >
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
-                  <span>Daftar Nasabah</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="#katalog"
-                  className="inline-flex items-center justify-center rounded-xl border border-neutral-300 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-neutral-50"
-                >
-                  Lihat Harga Sampah
-                </Link>
+                  {profile.headline}
+                </h1>
+
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                  {profile.summary}
+                </p>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center justify-center rounded-xl bg-[#0D4A3E] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#09362D]"
+                  >
+                    Daftar Nasabah
+                  </Link>
+                  <Link
+                    href="#katalog"
+                    className="inline-flex items-center justify-center rounded-xl border border-slate-200/90 bg-white px-6 py-3.5 text-sm font-semibold text-[#18181B] transition-colors hover:border-sky-300 hover:bg-sky-50/60"
+                  >
+                    Lihat Harga Sampah
+                  </Link>
+                </div>
+
+                <ul className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200/90 pt-6 sm:grid-cols-3">
+                  {profile.highlights.map((text, idx) => (
+                    <li key={text} className="space-y-1">
+                      <span
+                        className={`font-display block text-sm font-bold tabular-nums ${HIGHLIGHT_COLORS[idx % HIGHLIGHT_COLORS.length]
+                          }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span className="block text-xs leading-relaxed text-slate-600">{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Kolom Kanan: Simulasi Kalkulator Setoran Sampah */}
+              <div className="pointer-events-auto lg:col-span-5">
+                <WasteCalculator items={items} />
               </div>
             </div>
-
-            <ul className="space-y-3">
-              {profile.highlights.map((text) => (
-                <li
-                  key={text}
-                  className="flex items-start gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
-                >
-                  <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <Recycle className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm leading-relaxed text-neutral-700">{text}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
-        {/* 2. JENIS SAMPAH + 3. HARGA PER KG (dari database + Supabase bucket 'catalog') */}
-        <section id="katalog" aria-labelledby="katalog-title" className="scroll-mt-20 bg-white py-16">
+        {/* 2. JENIS SAMPAH + 3. HARGA PER KG (Kartu Bersih Flat) */}
+        <section
+          id="katalog"
+          aria-labelledby="katalog-title"
+          className="scroll-mt-20 border-y border-slate-200/90 bg-white py-16"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading
               id="katalog-title"
-              eyebrow="Jenis Sampah & Harga"
+              eyebrow="Katalog & Harga Terkini"
               title="Sampah yang Kami Terima"
-              desc="Harga per kilogram diperbarui admin dan selalu tampil sesuai data terbaru."
+              desc="Harga per kilogram diperbarui secara langsung oleh admin dan dikunci otomatis pada setiap transaksi setoran."
             />
 
             {failed ? (
@@ -149,9 +224,9 @@ export default async function Home() {
                 {items.map((item) => (
                   <li
                     key={item.id}
-                    className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                    className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-none transition-colors hover:border-slate-300"
                   >
-                    <div className="aspect-[4/3] w-full bg-emerald-50">
+                    <div className="aspect-[4/3] w-full border-b border-slate-200/90 bg-[#F6F8F7]">
                       {item.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -161,17 +236,30 @@ export default async function Home() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-emerald-300">
-                          <Recycle className="h-12 w-12" aria-hidden="true" />
+                        <div className="flex h-full w-full items-center justify-center text-slate-400">
+                          <span className="text-xs font-semibold uppercase tracking-widest">
+                            {item.code}
+                          </span>
                         </div>
                       )}
                     </div>
                     <div className="p-5">
-                      <p className="font-mono text-[11px] font-semibold text-neutral-400">{item.code}</p>
-                      <h3 className="mt-0.5 text-base font-bold text-neutral-900">{item.name}</h3>
-                      <p className="mt-3 text-2xl font-black text-emerald-700">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold tracking-wider text-slate-500">
+                          {item.code}
+                        </span>
+                        <span className="text-[11px] font-medium uppercase text-slate-400">
+                          per {item.unit}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 text-base font-bold tracking-tight text-[#18181B]">
+                        {item.name}
+                      </h3>
+                      <p className="font-display mt-3 text-2xl font-bold tracking-tight tabular-nums text-[#0D4A3E]">
                         {formatRupiah(item.price)}
-                        <span className="ml-1 text-sm font-medium text-neutral-500">/ {item.unit}</span>
+                        <span className="ml-1.5 font-sans text-xs font-medium text-slate-500">
+                          / {item.unit}
+                        </span>
                       </p>
                     </div>
                   </li>
@@ -181,98 +269,128 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 4. PROSEDUR SETORAN */}
-        <section id="prosedur" aria-labelledby="prosedur-title" className="scroll-mt-20 py-16">
+        {/* 4. PROSEDUR SETORAN + 5. JADWAL OPERASIONAL + 6. LOKASI (Bento Grid) */}
+        <section aria-label="Informasi layanan, prosedur, jadwal, dan lokasi" className="py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeading
-              id="prosedur-title"
-              eyebrow="Prosedur Setoran"
-              title="Cara Menyetor Sampah"
-              desc="Lima langkah mudah dari pendaftaran hingga saldo masuk ke akun Anda."
-            />
-            <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {procedure.map((step, i) => (
-                <li key={step.title} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-4 text-sm font-bold text-neutral-900">{step.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">{step.description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* 5. JADWAL OPERASIONAL + 6. LOKASI */}
-        <section aria-label="Jadwal dan lokasi" className="bg-white py-16">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2">
-            <section id="jadwal" aria-labelledby="jadwal-title" className="scroll-mt-20">
-              <SectionHeading id="jadwal-title" eyebrow="Jadwal Operasional" title="Jam Layanan" />
-              <ul className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-                {schedule.map((row) => (
-                  <li key={row.day} className="flex items-center justify-between gap-4 px-5 py-4">
-                    <span className="flex items-center gap-2.5 text-sm font-semibold text-neutral-800">
-                      <CalendarClock className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                      {row.day}
-                    </span>
-                    <span
-                      className={`flex items-center gap-1.5 text-sm font-medium ${row.open ? "text-neutral-700" : "text-red-600"
-                        }`}
-                    >
-                      <Clock className="h-4 w-4" aria-hidden="true" />
-                      {row.hours}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section id="lokasi" aria-labelledby="lokasi-title" className="scroll-mt-20">
-              <SectionHeading id="lokasi-title" eyebrow="Lokasi" title="Temukan Kami" />
-              <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-sm">
-                <iframe
-                  title={`Peta lokasi ${location.placeName}`}
-                  src={mapSrc}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="h-64 w-full border-0"
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Bento Card 1: Prosedur Setoran */}
+              <section
+                id="prosedur"
+                aria-labelledby="prosedur-title"
+                className="scroll-mt-20 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-none sm:p-8 lg:col-span-12"
+              >
+                <SectionHeading
+                  id="prosedur-title"
+                  eyebrow="Prosedur Setoran"
+                  title="Lima Langkah Menabung Sampah"
+                  desc="Alur terstruktur dari pendaftaran hingga saldo tercatat otomatis di akun Anda."
                 />
-              </div>
-              <address className="mt-4 space-y-2 text-sm not-italic text-neutral-700">
-                <p className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" aria-hidden="true" />
-                  <span>
-                    <strong>{location.placeName}</strong>
-                    <br />
-                    {location.address}
-                  </span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                  {location.phone}
-                </p>
-                <p className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                  {location.email}
-                </p>
-              </address>
-            </section>
+                <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {procedure.map((step, i) => {
+                    const stepTheme = STEP_COLORS[i % STEP_COLORS.length];
+                    return (
+                      <li
+                        key={step.title}
+                        className={`rounded-xl border p-5 ${stepTheme.card}`}
+                      >
+                        <span
+                          className={`font-display inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold tabular-nums ${stepTheme.badge}`}
+                        >
+                          0{i + 1}
+                        </span>
+                        <h3 className={`mt-4 text-sm font-bold tracking-tight ${stepTheme.title}`}>
+                          {step.title}
+                        </h3>
+                        <p className={`mt-1.5 text-xs leading-relaxed ${stepTheme.desc}`}>
+                          {step.description}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+
+              {/* Bento Card 2: Jadwal Operasional (5 kolom) */}
+              <section
+                id="jadwal"
+                aria-labelledby="jadwal-title"
+                className="scroll-mt-20 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-none sm:p-8 lg:col-span-5"
+              >
+                <SectionHeading
+                  id="jadwal-title"
+                  eyebrow="Jadwal Operasional"
+                  title="Jam Layanan Penimbangan"
+                />
+                <ul className="divide-y divide-slate-200/90 overflow-hidden rounded-xl border border-slate-200/90 bg-[#F6F8F7]">
+                  {schedule.map((row) => (
+                    <li
+                      key={row.day}
+                      className="flex items-center justify-between gap-4 px-4 py-3.5"
+                    >
+                      <span className="text-sm font-semibold text-[#18181B]">{row.day}</span>
+                      <span
+                        className={`text-xs font-semibold tabular-nums ${row.open ? "text-[#0D4A3E]" : "text-rose-700"
+                          }`}
+                      >
+                        {row.hours}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* Bento Card 3: Lokasi & Kontak (7 kolom) */}
+              <section
+                id="lokasi"
+                aria-labelledby="lokasi-title"
+                className="scroll-mt-20 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-none sm:p-8 lg:col-span-7"
+              >
+                <SectionHeading
+                  id="lokasi-title"
+                  eyebrow="Lokasi & Kontak"
+                  title="Temukan Titik Setor"
+                />
+                <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-[#F6F8F7]">
+                  <iframe
+                    title={`Peta lokasi ${location.placeName}`}
+                    src={mapSrc}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-56 w-full border-0"
+                  />
+                </div>
+                <address className="mt-5 grid grid-cols-1 gap-3 text-sm not-italic text-slate-700 sm:grid-cols-2">
+                  <p className="sm:col-span-2">
+                    <strong className="block font-semibold text-[#18181B]">
+                      {location.placeName}
+                    </strong>
+                    <span className="text-xs text-slate-600">{location.address}</span>
+                  </p>
+                  <p className="text-xs font-medium tabular-nums text-slate-700">{location.phone}</p>
+                  <p className="text-xs font-medium text-slate-700">{location.email}</p>
+                </address>
+              </section>
+            </div>
           </div>
         </section>
 
         {/* 7. TOMBOL DAFTAR NASABAH (CTA penutup) */}
-        <section aria-label="Ajakan mendaftar" className="px-4 py-16 sm:px-6">
-          <div className="mx-auto max-w-4xl rounded-3xl bg-emerald-600 px-6 py-12 text-center text-white shadow-xl shadow-emerald-600/20">
-            <h2 className="text-2xl font-black sm:text-3xl">Siap Mulai Menabung Sampah?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-emerald-50 sm:text-base">
-              Daftar sebagai nasabah, unggah KTP Anda, dan mulai kumpulkan saldo dari sampah yang dipilah.
+        <section aria-label="Ajakan mendaftar" className="px-4 pb-16 sm:px-6">
+          <div className="mx-auto max-w-6xl rounded-2xl border border-[#0D4A3E] bg-[#0D4A3E] px-6 py-12 text-center text-white shadow-none sm:px-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#BEF264]">
+              Mulai Kontribusi Lingkungan
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Siap Mulai Menabung Sampah?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
+              Daftar sebagai nasabah, unggah dokumen pendaftaran Anda, dan mulai kumpulkan saldo
+              dari sampah terpilah.
             </p>
             <Link
               href="/register"
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-emerald-700 shadow hover:bg-emerald-50"
+              className="mt-7 inline-flex items-center justify-center rounded-xl bg-[#BEF264] px-7 py-3.5 text-sm font-bold text-[#1A2E05] transition-colors hover:bg-[#d4f98a]"
             >
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
               Daftar Nasabah Sekarang
             </Link>
           </div>

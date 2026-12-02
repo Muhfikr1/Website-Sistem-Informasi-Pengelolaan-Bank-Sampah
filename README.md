@@ -79,7 +79,7 @@ npm install
 # 2. Siapkan konfigurasi, lalu isi semua nilainya (lihat bagian 4)
 cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 
-# 3. Buat tabel di database kosong (lihat bagian 5)
+# 3. Buat tabel di database kosong (lihat bagian 5; atau `npx prisma db push` untuk sinkronisasi cepat)
 npx prisma migrate deploy
 
 # 4. Buat bucket Storage (publik dan privat) dan uji bahwa bucket privat tidak bocor
@@ -472,7 +472,7 @@ Jenis notifikasi: `DEPOSIT_VALIDATED` (setoran dicatat), `WITHDRAWAL_APPROVED`, 
 | Kata sandi | Di-hash dengan bcrypt; tidak pernah disimpan atau dicatat polos |
 | Sesi | JWT (HS256) berumur 7 hari di cookie `httpOnly`, `SameSite=Lax`, dan `Secure` di produksi |
 | Hak akses (RBAC) | `middleware.ts` memeriksa peran per rute; setiap Route Handler dan halaman admin memeriksa ulang peran di server |
-| Dokumen privat | Disimpan di bucket privat. Dibuka lewat `/documents/[id]/view`: pemilik atau admin mendapat tautan bertanda tangan berumur 5 menit, selain itu **403** |
+| Dokumen privat | Disimpan di bucket privat. Dibuka lewat `/documents/[id]/view`: pemilik atau admin mendapat tautan bertanda tangan berumur 60 detik, selain itu **403** |
 | Unggah berkas | Maksimal 5 MB (KTP, berkas, CV) atau 2 MB (foto katalog); tipe diperiksa dari isi asli berkas (magic bytes), bukan hanya ekstensi |
 | Validasi 3 lapis | Form di browser, Zod di API, dan CHECK constraint di database ([bagian 6](#6-erd-dan-model-data)) |
 | Pembatasan laju | Login, registrasi, setoran, penarikan, unggah CV, akses dokumen, langganan push, dan operasi admin dibatasi per pengguna atau alamat |
@@ -495,7 +495,7 @@ Setiap skenario dapat dibuktikan dengan skrip di `scripts/verifikasi/` atau seca
 |---|---|---|
 | 1 | Validasi Lapis 1: form setoran menolak berat -2 kg, dan berkas 10 MB ditolak di browser tanpa request | Manual: petugas, Catat Setoran dan Profil CV |
 | 2 | Validasi Lapis 2: API menolak data buruk lewat cURL (HTTP 400 dengan nama field) | `npm run verifikasi:api` |
-| 3 | Validasi Lapis 3: database menolak saldo negatif lewat SQL langsung | `npm run verifikasi:constraint` |
+| 3 | Validasi Lapis 3: database menolak saldo negatif lewat SQL langsung | `npm run verifikasi:constraint` / `npx tsx scripts/verify-constraints.ts` |
 | 4 | Setoran Kardus 4 kg: saldo Dewi Rp 30.000 menjadi Rp 40.000 | `npm run verifikasi:api -- --with-deposit` |
 | 5 | Notifikasi push masuk setelah setoran | Manual: worker dan browser nasabah |
 | 6 | Admin menyetujui `WD-003` Andi: saldo Rp 36.000 menjadi Rp 21.000, notifikasi terkirim | Manual: admin, Penarikan Saldo |

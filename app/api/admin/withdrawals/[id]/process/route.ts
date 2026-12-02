@@ -44,9 +44,15 @@ export async function POST(
   try {
     // 2. Otorisasi Sesi Khusus Admin
     const session = await getSession(request);
-    if (!session || session.role !== "admin") {
+    if (!session) {
+      return NextResponse.json(
+        { error: "Anda harus login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "admin") {
       logger.warn(
-        { context: "ADMIN_WITHDRAWALS", ip: clientIp, sessionUserId: session?.id, role: session?.role },
+        { context: "ADMIN_WITHDRAWALS", ip: clientIp, sessionUserId: session.id, role: session.role },
         "Akses ditolak pada proses penarikan: bukan role admin"
       );
       return NextResponse.json(
