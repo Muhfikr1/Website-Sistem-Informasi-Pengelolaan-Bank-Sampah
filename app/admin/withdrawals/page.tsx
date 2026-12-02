@@ -262,7 +262,7 @@ export default function AdminWithdrawalsPage() {
           Persetujuan & Penolakan Penarikan Saldo
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Validasi pengajuan penarikan saldo nasabah dengan eksekusi atomik mutasi debit dan notifikasi instan.
+          Kelola dan validasi pengajuan penarikan saldo nasabah.
         </p>
       </div>
 

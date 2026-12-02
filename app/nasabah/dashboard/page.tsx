@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wallet, Leaf, Scale, ShieldCheck, FileText, ExternalLink, Lock, Calendar, AlertTriangle } from "lucide-react";
+import { Wallet, Leaf, Scale, ShieldCheck, FileText, ExternalLink, Lock, Calendar } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah } from "@/lib/ui-format";
@@ -186,18 +186,7 @@ export default async function NasabahDashboardPage({
             ))}
           </div>
         )}
-
-        {/* Testing info box */}
-        <div className="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200/80 flex items-start gap-3 text-amber-900 text-xs">
-          <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
-          <div className="space-y-1">
-            <strong className="font-semibold block">Catatan Pengujian Keamanan Otorisasi (Hari 6-7):</strong>
-            <p className="text-amber-800 leading-relaxed">
-              Endpoint <code>/documents/[id]/view</code> menjamin bahwa jika link berkas ini dicoba dibuka oleh pengguna lain (Nasabah lain atau Petugas yang tidak sah), sistem secara ketat mengembalikan respons <strong>HTTP 403 Forbidden</strong> dengan halaman peringatan penolakan akses dokumen privat.
-            </p>
-          </div>
-        </div>
-      </div>
+</div>
     </div>
   );
 }

@@ -41,10 +41,45 @@ export const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
 export const SUPABASE_PUBLIC_BUCKET =
   process.env.SUPABASE_PUBLIC_BUCKET || "catalog";
 export const SUPABASE_PRIVATE_BUCKET =
-  process.env.SUPABASE_PRIVATE_BUCKET || "private-documents";
+  process.env.SUPABASE_PRIVATE_BUCKET ||
+  process.env.SUPABASE_STORAGE_BUCKET ||
+  "private-documents";
 
 // Kompatibilitas mundur
 export const PRIVATE_DOCUMENTS_BUCKET = SUPABASE_PRIVATE_BUCKET;
+
+/**
+ * Normalisasi object key / file_path dari database agar tidak mengandung
+ * prefix URL Supabase Storage atau duplikasi nama bucket saat memanggil createSignedUrl / download.
+ */
+export function normalizeStorageObjectKey(
+  rawPath: string,
+  bucketName: string = SUPABASE_PRIVATE_BUCKET
+): string {
+  let cleaned = (rawPath || "").trim();
+  if (!cleaned) return "";
+
+  // Jika tersimpan dalam bentuk URL penuh Supabase Storage, ambil path setelah /object/<mode>/<bucket>/
+  if (cleaned.startsWith("http://") || cleaned.startsWith("https://")) {
+    try {
+      const url = new URL(cleaned);
+      cleaned = url.pathname;
+    } catch {
+      // Abaikan jika bukan URL valid
+    }
+  }
+
+  // Hapus prefix endpoint storage Supabase jika ada
+  cleaned = cleaned.replace(/^\/?storage\/v1\/object\/(?:public|sign|authenticated)\//, "");
+  // Hapus leading slash
+  cleaned = cleaned.replace(/^\/+/, "");
+  // Hapus prefix nama bucket jika tersimpan ganda (misal: "private-documents/ktp/a.pdf" -> "ktp/a.pdf")
+  const escapedBucket = bucketName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  cleaned = cleaned.replace(new RegExp(`^${escapedBucket}/`), "");
+  cleaned = cleaned.replace(/^private-documents\//, "");
+
+  return cleaned;
+}
 
 /**
  * Mengunggah berkas privat (KTP, pendaftaran, CV) ke private bucket Supabase Storage
@@ -52,23 +87,27 @@ export const PRIVATE_DOCUMENTS_BUCKET = SUPABASE_PRIVATE_BUCKET;
 export async function uploadPrivateDocument(
   fileBuffer: Buffer | Uint8Array,
   fileName: string,
-  mimeType: string
-): Promise<{ path: string }> {
+  mimeType: string,
+  bucketName: string = SUPABASE_PRIVATE_BUCKET
+): Promise<{ path: string; bucket: string }> {
   const sanitized = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
   const storageObjectKey = `${Date.now()}_${randomUUID()}_${sanitized}`;
 
   const { data, error } = await supabase.storage
-    .from(SUPABASE_PRIVATE_BUCKET)
+    .from(bucketName)
     .upload(storageObjectKey, fileBuffer, {
       contentType: mimeType || "application/octet-stream",
       upsert: false,
     });
 
   if (error) {
-    throw new Error(`Gagal mengunggah berkas ke Supabase Private Bucket: ${error.message}`);
+    throw new Error(`Gagal mengunggah berkas ke Supabase Private Bucket (${bucketName}): ${error.message}`);
   }
 
-  return { path: data?.path || storageObjectKey };
+  return {
+    path: normalizeStorageObjectKey(data?.path || storageObjectKey, bucketName),
+    bucket: bucketName,
+  };
 }
 
 /**
@@ -76,18 +115,25 @@ export async function uploadPrivateDocument(
  */
 export async function createPrivateDocumentSignedUrl(
   objectKey: string,
-  expiresInSeconds: number = 300 // default 5 menit
+  expiresInSeconds: number = 300, // default 5 menit (300 detik)
+  bucketName: string = SUPABASE_PRIVATE_BUCKET
 ): Promise<{ signedUrl: string | null; error: Error | null }> {
-  if (!objectKey) {
+  const normalizedPath = normalizeStorageObjectKey(objectKey, bucketName);
+  if (!normalizedPath) {
     return { signedUrl: null, error: null };
   }
 
   try {
     const { data, error } = await supabase.storage
-      .from(SUPABASE_PRIVATE_BUCKET)
-      .createSignedUrl(objectKey, expiresInSeconds);
+      .from(bucketName)
+      .createSignedUrl(normalizedPath, expiresInSeconds);
 
     if (error || !data?.signedUrl) {
+      if (supabaseServiceRoleKey.startsWith("sb_publishable_") || supabaseServiceRoleKey === "placeholder-key") {
+        console.error(
+          "[SUPABASE_STORAGE_CONFIG_ERROR] SUPABASE_SERVICE_ROLE_KEY belum menggunakan secret service_role key sehingga akses Signed URL ke bucket privat ditolak RLS."
+        );
+      }
       return { signedUrl: null, error: error ? new Error(error.message) : null };
     }
 

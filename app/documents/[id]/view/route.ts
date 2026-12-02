@@ -5,6 +5,7 @@ import {
   supabase,
   SUPABASE_PRIVATE_BUCKET,
   createPrivateDocumentSignedUrl,
+  normalizeStorageObjectKey,
 } from "@/lib/supabase";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
@@ -215,33 +216,42 @@ export async function GET(
 
     // Ambil storage key dengan fallback kompatibilitas ke private_file_path (v3.0)
     const docRecord = document as unknown as Record<string, unknown>;
-    const storageKey =
+    const bucket =
+      typeof docRecord.storage_bucket === "string" && docRecord.storage_bucket.trim()
+        ? docRecord.storage_bucket.trim()
+        : SUPABASE_PRIVATE_BUCKET;
+    const rawStorageKey =
       (typeof docRecord.storage_object_key === "string" ? docRecord.storage_object_key : null) ||
       (typeof docRecord.private_file_path === "string" ? docRecord.private_file_path : null) ||
       "";
+    const storageKey = normalizeStorageObjectKey(rawStorageKey, bucket);
 
-    // 6. Akses Berkas: Buat Signed URL berbatas waktu (60 detik) dari Supabase Storage jika terhubung
+    // 6. Akses Berkas: Buat Signed URL berbatas waktu (300 detik) dari Supabase Storage
     if (storageKey) {
       const { signedUrl, error: signedUrlError } = await createPrivateDocumentSignedUrl(
         storageKey,
-        60 // berlaku singkat 60 detik demi keamanan dokumen privat
+        300,
+        bucket
       );
 
       if (signedUrl && !signedUrlError) {
-        logger.info({ docId: document.id }, "Mengarahkan akses dokumen privat ke Signed URL Supabase");
+        logger.info({ docId: document.id, bucket }, "Mengarahkan akses dokumen privat ke Signed URL Supabase");
         const destination = signedUrl.startsWith("http")
           ? signedUrl
           : new URL(signedUrl, request.url).toString();
         return NextResponse.redirect(new URL(destination), 307);
       }
+
+      if (signedUrlError) {
+        logger.warn(
+          { docId: document.id, bucket, storageKey, err: signedUrlError.message },
+          "Gagal membuat Signed URL Supabase, mencoba download langsung"
+        );
+      }
     }
 
     // Fallback 1: Unduh berkas langsung dari Supabase Storage jika Signed URL gagal
     if (storageKey) {
-      const bucket =
-        typeof docRecord.storage_bucket === "string"
-          ? docRecord.storage_bucket
-          : SUPABASE_PRIVATE_BUCKET;
       try {
         const { data: fileBlob, error: downloadError } = await supabase.storage
           .from(bucket)
@@ -260,8 +270,15 @@ export async function GET(
             },
           });
         }
-      } catch {
-        // Abaikan error download Supabase dan lanjutkan ke fallback storage lokal
+
+        if (downloadError) {
+          logger.warn(
+            { docId: document.id, bucket, storageKey, err: downloadError.message },
+            "Download langsung dari Supabase Storage gagal"
+          );
+        }
+      } catch (dlErr) {
+        logger.warn({ docId: document.id, bucket, storageKey, err: dlErr }, "Exception saat download Supabase Storage");
       }
     }
 
