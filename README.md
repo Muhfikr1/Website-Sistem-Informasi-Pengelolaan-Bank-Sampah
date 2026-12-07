@@ -574,6 +574,6 @@ docs/                   Alur demo
 
 | Peran dalam proyek | Nama | Tanggung jawab utama |
 |---|---|---|
-| Orang 1 | [isi nama] | Fondasi: skema dan migrasi, autentikasi, RBAC, dokumen privat, persetujuan penarikan, CI, deployment |
-| Orang 2 | [isi nama] | Antarmuka: layout 3 peran, halaman utama, CRUD jenis dan harga, Service Worker dan langganan push, laporan, audit aksesibilitas, dokumentasi |
-| Orang 3 | [isi nama] | Transaksi: setoran, riwayat, penarikan nasabah, antrean dan worker, logger, seeder, skrip verifikasi |
+| Orang 1 | [Muhammad Ikhsanul FIkri Ramadhan] | Fondasi: skema dan migrasi, autentikasi, RBAC, dokumen privat, persetujuan penarikan, CI, deployment |
+| Orang 2 | [Yessy Shafitri ] | Antarmuka: layout 3 peran, halaman utama, CRUD jenis dan harga, Service Worker dan langganan push, laporan, audit aksesibilitas, dokumentasi |
+| Orang 3 | [Nazzwa Vientika Triana] | Transaksi: setoran, riwayat, penarikan nasabah, antrean dan worker, logger, seeder, skrip verifikasi |
